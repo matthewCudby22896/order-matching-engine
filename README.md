@@ -60,5 +60,6 @@ tracking them:
 
 `map[IDNumber]-> *Order`
 
+The idea is to have a binary tree of Limit objects sorted by `limitPrice`, each of which
 
 
