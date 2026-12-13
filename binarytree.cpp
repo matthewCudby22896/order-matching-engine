@@ -1,6 +1,6 @@
 #include <iostream>
 #include <sstream>
-
+#include <vector>
 
 struct Node{
   int v = 0;
@@ -56,11 +56,31 @@ Node* Insert(Node* root, int v) {
   }
 }
 
+void DFS(std::vector<int>& result, Node*  root) {   
+  // Base case:
+  if (root == nullptr) {
+    return;
+  }
+  DFS(result, root->left);
+  result.push_back(root->v);
+  DFS(result, root->right);
+}
+
+std::vector<int> InOrderTraversal(Node* root) { 
+  std::vector<int> result{};
+  DFS(result, root);
+  return result;
+}
 
 int main() {
-  Node* root = Insert(nullptr, 1);
+  Node* root = nullptr;
+  for (int i = 0; i < 10; ++i) {
+    root = Insert(root, i);
+  }
 
-  std::cout << "wip: Binary Tree Example\n";
-  std::cout << root->String() + "\n";
+  std::vector<int> numsInOrder = InOrderTraversal(root);
+  for (int i = 0; i < numsInOrder.size(); ++i) {
+    std::cout << numsInOrder[i] << '\n';
+  }
   return 0;
 };
