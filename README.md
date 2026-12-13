@@ -60,6 +60,10 @@ tracking them:
 
 `map[IDNumber]-> *Order`
 
-The idea is to have a binary tree of Limit objects sorted by `limitPrice`, each of which
+The idea is to have a binary tree of Limit objects sorted by `limitPrice`, each of which is itself, a double linked list of `Order` objects.
+
+Each side of the book, the buy `Limit` and the sell `Limit`, should be in separate trees so 
+that the inside of the book corresponds to the end and beginning of the buy Limit tree and sell
+limit tree respectively.
 
 

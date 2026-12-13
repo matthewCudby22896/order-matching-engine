@@ -1,6 +1,7 @@
 #include <iostream>
 #include <sstream>
 #include <vector>
+#include <random>
 
 struct Node{
   int v = 0;
@@ -14,7 +15,6 @@ struct Node{
     return "<Node@" + address.str() + "  v=" + std::to_string(v) +">";
   }
 };
-
 
 // Inserts a new [Node] into the binary tree. Returns the new root of the binary tree.
 Node* Insert(Node* root, int v) {
@@ -72,10 +72,21 @@ std::vector<int> InOrderTraversal(Node* root) {
   return result;
 }
 
+// RandomInt returns a random integerar in the [1, 100] range.
+int RandomInt() {
+  // rd is initialised by random_device's default constructor.
+  std::random_device rd;
+  // random_device overloads the () operator, which lets you call rd() like a function to pull
+  // one random seed number from it.
+  std::mt19937 gen(rd());
+  std::uniform_int_distribution<int> dist(1, 100);
+  return dist(gen);
+}
+
 int main() {
   Node* root = nullptr;
   for (int i = 0; i < 10; ++i) {
-    root = Insert(root, i);
+    root = Insert(root, RandomInt());
   }
 
   std::vector<int> numsInOrder = InOrderTraversal(root);
