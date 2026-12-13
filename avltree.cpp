@@ -1,52 +1,159 @@
-// Insertion:
+#include <algorithm>
+#include <iostream>
+#include <random>
+#include <vector>
 
-/* For insertion in AVL tree, we first perform BST insertion of the 
- * node and then rebalance the BST by left or right rotation.
- *
- * After insertion if the tree is not balanced then the following 4 cases
- * might occur:
- * - left left case:
- *    if (balance > 1 && key < node->left->key):
- *      return rightRotate(node):
- *
- * - left right case
- *    if (balance < -1 && key > node->right->key):
- *      return leftRotate(node);
- *
- * - right right case
- * - right left case
- * */
-
-
-struct Node{
-  int v = 0;
+struct Node {
+  int key = 0;
   int height = 0;
-  Node* left = nullptr;
-  Node* right = nullptr;
+  Node *left = nullptr;
+  Node *right = nullptr;
+
+  // Balance(node) is the difference betweem the height of the left and right
+  // trees.
+  int Balance() {
+    int l = (left == nullptr) ? -1 : left->height;
+    std::cout << "l=" + std::to_string(l) + "\n";
+    int r = (right == nullptr) ? -1 : right->height;
+    std::cout << "r=" + std::to_string(r) + "\n";
+    return l - r;
+  }
+
+  void UpdateHeight() {
+    int l = (left == nullptr) ? -1 : left->height;
+    int r = (right == nullptr) ? -1 : right->height;
+    height = std::max(r, l) + 1;
+  }
+};
+
+Node *LeftRotate(Node *node) {
+  std::cout << "LeftRotate\n";
+  Node *z = node;
+  Node *y = node->right;
+  z->right = y->left; // was holding y, so can be overwritten.
+  y->left = z;        // making y the new root.
+  z->UpdateHeight();
+  y->UpdateHeight();
+  return y;
 }
 
-Node* Insert(Node* node, int v) {
-  // Base case:
-  if (node == nullptr) {
-    return new Node{v, nullptr, nullptr};
-  }
-  
-  // Duplicate values are not allowed.
-  if (node->v == v) {
+Node *RightRotate(Node *node) {
+  std::cout << "RightRotate\n";
+  Node *z = node;
+  Node *y = node->left;
+  // Node *x = (node->right != nullptr) ? node->right->right : nullptr;
+  z->left = y->right;
+  y->right = z;
+  z->UpdateHeight();
+  y->UpdateHeight();
+  return y;
+}
+
+Node *Rebalance(Node *node, int key) {
+  int balance = node->Balance();
+
+  std::cout << "Rebalance() balance=" + std::to_string(balance) + "\n";
+  if (balance >= -1 && balance <= 1) {
     return node;
   }
 
-  if (node->v < v) {
-    node->left = Insert(node->left, v);
-  } else {
-    node->right = Insert(node->right, v);
+  // key was inserted into the "left-left" subtree.
+  if (balance > 1 && key < node->left->key) {
+    std::cout << "Rebalance()_left_left\n";
+    return RightRotate(node);
   }
 
-  return Rebalance(node, v);
+  // key was inserted into the "right-right" subtree.
+  if (balance < -1 && key > node->right->key) {
+    std::cout << "Rebalance()_right_right\n";
+    return LeftRotate(node);
+  }
+
+  // key was inserted into the "left-right" subtree.
+  if (balance > 1 && key > node->left->key) {
+    std::cout << "Rebalance()_left_right\n";
+    node->left = LeftRotate(node->left);
+    return RightRotate(node);
+  }
+
+  std::cout << "Rebalance()_right_left\n";
+  // key was inserted into the "right-left" subtree.
+  node->right = RightRotate(node->right);
+
+  return LeftRotate(node);
 }
 
-Node* Rebalance(Node* node, int v) {
-  // todo:
-  return nullptr;
+Node *Insert(Node *node, int key) {
+  // Base case:
+  if (node == nullptr) {
+    return new Node{key, 0, nullptr, nullptr};
+  }
+
+  // Duplicate values are not allowed.
+  if (node->key == key) {
+    return node;
+  }
+
+  if (key < node->key) {
+    node->left = Insert(node->left, key);
+  } else {
+    node->right = Insert(node->right, key);
+  }
+
+  int l = (node->left == nullptr) ? -1 : node->left->height;
+  int r = (node->right == nullptr) ? -1 : node->right->height;
+
+  // Update height on the way out.
+  node->height = 1 + std::max(l, r);
+
+  return Rebalance(node, key);
 }
 
+void Destroy(Node *root) {
+  if (root == nullptr) {
+    return;
+  }
+  Destroy(root->left);
+  Destroy(root->right);
+  delete root;
+}
+
+void DFS(std::vector<int> &result, Node *root) {
+  // Base case:
+  if (root == nullptr) {
+    return;
+  }
+  DFS(result, root->left);
+  result.push_back(root->key);
+  DFS(result, root->right);
+}
+
+std::vector<int> InOrderTraversal(Node *root) {
+  std::vector<int> result{};
+  DFS(result, root);
+  return result;
+}
+
+// RandomInt returns a random integerar in the [1, 100] range.
+int RandomInt() {
+  std::random_device rd;
+  std::mt19937 gen(rd());
+  std::uniform_int_distribution<int> dist(1, 100);
+  return dist(gen);
+}
+
+int main() {
+  Node *root = nullptr;
+  int n = 100;
+  for (int i = 0; i < n; ++i) {
+    int input = RandomInt();
+    std::cout << std::to_string(input) + "\n";
+    root = Insert(root, input);
+  }
+  std::vector<int> numsInOrder = InOrderTraversal(root);
+  for (int i = 0; i < numsInOrder.size(); ++i) {
+    std::cout << numsInOrder[i] << '\n';
+  }
+  Destroy(root);
+  return 0;
+};
