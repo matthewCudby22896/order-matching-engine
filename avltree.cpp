@@ -134,13 +134,23 @@ std::vector<int> InOrderTraversal(Node *root) {
   return result;
 }
 
-// RandomInt returns a random integerar in the [1, 100] range.
+// RandomInt returns a random integerar in the [1, 1000] range.
 int RandomInt() {
   std::random_device rd;
   std::mt19937 gen(rd());
-  std::uniform_int_distribution<int> dist(1, 100);
+  std::uniform_int_distribution<int> dist(1, 1000);
   return dist(gen);
 }
+
+// For verification:
+int Height(Node *node) {
+  if (node == nullptr) {
+    return -1;
+  }
+  return std::max(Height(node->left), Height(node->right)) + 1;
+}
+
+int Balance(Node *node) { return Height(node->left) - Height(node->right); }
 
 int main() {
   Node *root = nullptr;
@@ -154,6 +164,10 @@ int main() {
   for (int i = 0; i < numsInOrder.size(); ++i) {
     std::cout << numsInOrder[i] << '\n';
   }
+
+  int balance = Balance(root);
+  std::cout << "balance=" + std::to_string(balance) << '\n';
+
   Destroy(root);
   return 0;
 };
