@@ -13,9 +13,7 @@ struct Node {
   // trees.
   int Balance() {
     int l = (left == nullptr) ? -1 : left->height;
-    std::cout << "l=" + std::to_string(l) + "\n";
     int r = (right == nullptr) ? -1 : right->height;
-    std::cout << "r=" + std::to_string(r) + "\n";
     return l - r;
   }
 
@@ -27,7 +25,6 @@ struct Node {
 };
 
 Node *LeftRotate(Node *node) {
-  std::cout << "LeftRotate\n";
   Node *z = node;
   Node *y = node->right;
   z->right = y->left; // was holding y, so can be overwritten.
@@ -38,7 +35,6 @@ Node *LeftRotate(Node *node) {
 }
 
 Node *RightRotate(Node *node) {
-  std::cout << "RightRotate\n";
   Node *z = node;
   Node *y = node->left;
   // Node *x = (node->right != nullptr) ? node->right->right : nullptr;
@@ -52,31 +48,26 @@ Node *RightRotate(Node *node) {
 Node *Rebalance(Node *node, int key) {
   int balance = node->Balance();
 
-  std::cout << "Rebalance() balance=" + std::to_string(balance) + "\n";
   if (balance >= -1 && balance <= 1) {
     return node;
   }
 
   // key was inserted into the "left-left" subtree.
   if (balance > 1 && key < node->left->key) {
-    std::cout << "Rebalance()_left_left\n";
     return RightRotate(node);
   }
 
   // key was inserted into the "right-right" subtree.
   if (balance < -1 && key > node->right->key) {
-    std::cout << "Rebalance()_right_right\n";
     return LeftRotate(node);
   }
 
   // key was inserted into the "left-right" subtree.
   if (balance > 1 && key > node->left->key) {
-    std::cout << "Rebalance()_left_right\n";
     node->left = LeftRotate(node->left);
     return RightRotate(node);
   }
 
-  std::cout << "Rebalance()_right_left\n";
   // key was inserted into the "right-left" subtree.
   node->right = RightRotate(node->right);
 
