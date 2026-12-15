@@ -1,36 +1,33 @@
 struct Limit;
 
-struct Order{
+struct Order {
   int idNumber = 0;
-  bool buyOrSell = false;
+  bool buy = false;
   int shares = 0;
   int limit = 0;
-  int entryTime = 0;
-  int eventTime = 0;
-  Order *prevOrder = nullptr; 
-  Order *nextOrder = nullptr;
-  Limit *parentLimit = nullptr;
+  int entry_time = 0;
+  int event_time = 0;
+  Order *prev_order = nullptr;
+  Order *next_order = nullptr;
+  Limit *parent_limit = nullptr;
 };
 
-struct Limit{
-  int limitPrice = 0;
+struct Limit {
+  int limit_price = 0;
   int size = 0;
-  int totalVolume = 0; 
+  int total_volume = 0;
   Limit *parent = nullptr;
-  Limit *leftChild = nullptr;
-  Limit *rightChild = nullptr;
-  Order *headOrder = nullptr;
-  Order *tailOrder = nullptr;
+  Limit *left_child = nullptr;
+  Limit *right_child = nullptr;
+  Order *head_order = nullptr;
+  Order *tail_order = nullptr;
 };
 
-struct Book{
+struct Book {
   Limit *buyTree = nullptr;
   Limit *sellTree = nullptr;
   Limit *lowestSell = nullptr;
   Limit *highestBuy = nullptr;
 };
 
-int main(){
-
-  return 0;
-};
+int main() { return 0; };
