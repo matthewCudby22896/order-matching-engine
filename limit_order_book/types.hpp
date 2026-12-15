@@ -43,6 +43,7 @@ struct Limit {
     order->next_order = nullptr;
     order->prev_order = tail_order;
     tail_order = order;
+    order->parent_limit = this;
 
     // Update stats.
     ++ size;
